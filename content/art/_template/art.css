@@ -1,0 +1,10 @@
+/* One file per art. Classes must start with the folder name (plan: sample-). */
+
+.sample-art{background:radial-gradient(ellipse at center,rgba(166,227,161,.05),transparent 70%),#20252b}
+.sample-composition{position:absolute;inset:54px 30px 50px;display:grid;place-items:center;gap:14px}
+.sample-badge{width:56px;height:56px;display:grid;place-items:center;border:1px solid rgba(166,227,161,.3);border-radius:50%;color:var(--green);font-size:1.25rem}
+.sample-line{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+
+@media(max-width:680px) {
+  .sample-composition{inset:50px 22px 46px}
+}

@@ -1,0 +1,27 @@
+.meal-art{background:#28262c}
+.meal-composition{position:absolute;inset:45px 20px 40px;display:flex;align-items:center;justify-content:center;gap:26px}
+.meal-plate{width:164px;height:164px;border-radius:50%;background:#353736;border:1px solid rgba(166,227,161,.15);box-shadow:0 14px 30px rgba(0,0,0,.15);padding:12px;transform:rotate(-15deg)}
+.plate-circle{border-radius:50%;border:1px solid rgba(166,227,161,.25);height:100%;width:100%;display:grid;place-content:center}
+.plate-circle svg{width:90px;height:90px;stroke:var(--green);stroke-width:1.2}
+.plate-circle svg path:first-child{fill:rgba(166,227,161,.09)}
+.meal-caption{display:flex;flex-direction:column;gap:8px}
+.meal-caption>span:first-child{font:.75rem var(--mono);letter-spacing:.12em;color:var(--peach)}
+.meal-caption strong{font-size:2rem;font-weight:500;line-height:1.05;letter-spacing:-.04em}
+.meal-caption>span:last-child{font-size:.75rem;color:var(--muted)}
+@media(max-width:850px){
+  .meal-plate{width:130px;height:130px;flex-shrink:0}
+  .meal-composition{gap:18px}
+  .meal-caption strong{font-size:1.7rem}
+  .meal-caption>span:first-child{font-size:.75rem}
+}
+@media(max-width:680px){
+  .meal-plate{width:154px;height:154px}
+  .meal-caption strong{font-size:1.9rem}
+  .meal-caption>span:first-child{font-size:.75rem}
+}
+@media(max-width:370px){
+  .meal-plate{width:130px;height:130px}
+  .meal-composition{gap:10px}
+  .meal-plate{width:110px;height:110px}
+  .meal-caption strong{font-size:1.6rem}
+}

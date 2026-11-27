@@ -1,0 +1,21 @@
+.firmware-art{background:radial-gradient(ellipse at center,rgba(166,227,161,.06),transparent 70%),#1d2527}
+.circuit{position:absolute;inset:45px 15px 37px;display:grid;place-content:center}
+.circuit-traces{position:absolute;inset:15px 0;background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(166,227,161,.12) 17px 18px,transparent 18px 33px);mask-image:radial-gradient(ellipse at center,black 25%,transparent 70%)}
+.chip{width:140px;height:128px;border:1px solid rgba(166,227,161,.4);background:#1d292b;box-shadow:0 0 0 5px #1e252b,0 0 0 6px rgba(166,227,161,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transform:rotate(-12deg);position:relative;color:var(--green);border-radius:6px}
+.chip:before,.chip:after{content:'';position:absolute;top:8px;bottom:8px;width:7px;background:repeating-linear-gradient(0deg,transparent 0 7px,#6c8270 7px 10px,transparent 10px 14px)}
+.chip:before{left:-10px}
+.chip:after{right:-10px}
+.chip>span{font:.8125rem var(--mono);letter-spacing:.18em}
+.chip small{font:.75rem var(--mono);letter-spacing:.12em;color:var(--muted)}
+.chip svg{width:30px;height:30px}
+.chip-annotation{font:.75rem var(--mono);color:rgba(166,227,161,.65);position:absolute;top:60px;line-height:2}
+.annotation-left{left:22px}
+.annotation-right{right:22px}
+@media(max-width:1100px){
+  .annotation-left{left:10px}
+  .annotation-right{right:10px}
+  .chip-annotation{font-size:.75rem}
+}
+@media(max-width:850px){
+  .chip-annotation{display:none}
+}

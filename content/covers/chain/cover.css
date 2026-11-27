@@ -1,0 +1,33 @@
+/* The four owners behind one URL: registrar, zone, edge, origin. */
+
+.cover-chain{background:radial-gradient(ellipse at 30% 12%,rgba(180,190,254,.08),transparent 60%),#1d2030}
+
+.chain-art{position:absolute;inset:46px 24px 42px;display:flex;flex-direction:column;justify-content:center;gap:15px}
+
+.chain-domain{font:.75rem var(--mono);letter-spacing:.02em;color:var(--lavender)}
+
+.chain-steps{position:relative;display:flex;flex-direction:column;gap:9px}
+.chain-steps::before{content:'';position:absolute;left:3px;top:9px;bottom:9px;width:1px;background:linear-gradient(180deg,rgba(166,227,161,.45),rgba(166,227,161,.08))}
+
+.chain-step{position:relative;display:flex;align-items:center;gap:12px;font-family:var(--mono);line-height:1.35;white-space:nowrap}
+.chain-step i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto;box-shadow:0 0 12px rgba(166,227,161,.3)}
+.chain-step b{font-weight:400;font-size:.8125rem;color:var(--text);letter-spacing:.01em}
+.chain-step small{font-size:.6875rem;color:var(--muted)}
+
+@media(max-width:680px) {
+  .chain-art{inset:44px 20px 40px;gap:12px}
+  .chain-steps{gap:8px}
+  .chain-step{gap:10px}
+  .chain-step b{font-size:.75rem}
+  .chain-step small{font-size:.625rem}
+}
+
+@media(min-width:681px) {
+  .chain-art{inset:54px 34px 50px;gap:40px}
+  .chain-domain{font-size:.9375rem;letter-spacing:.03em;text-align:center}
+  .chain-steps{flex-direction:row;gap:26px;align-items:flex-start}
+  .chain-steps::before{left:calc(12.5% - 10px);right:calc(12.5% - 10px);top:3px;bottom:auto;width:auto;height:1px;background:linear-gradient(90deg,rgba(166,227,161,.12),rgba(166,227,161,.5),rgba(166,227,161,.12))}
+  .chain-step{flex:1;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-align:center;white-space:normal}
+  .chain-step b{font-size:.875rem}
+  .chain-step small{font-size:.75rem;line-height:1.4}
+}

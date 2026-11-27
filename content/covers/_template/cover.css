@@ -1,0 +1,6 @@
+/* Prefix every class with the cover folder name, and style .cover-<name> for the panel. */
+
+.cover-mycover{background:#1d2030}
+.mycover-art{position:absolute;inset:50px 24px 46px;display:grid;place-items:center;gap:10px}
+.mycover-big{font:3rem var(--mono);color:var(--green)}
+.mycover-note{font:.75rem var(--mono);color:var(--muted)}

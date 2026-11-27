@@ -1,0 +1,13 @@
+.cover-log{background:#232334}
+.log-art{position:absolute;inset:55px 32px;display:flex;flex-direction:column;justify-content:center;gap:11px;font: .8125rem/1.6 var(--mono);color:var(--muted)}
+.log-prompt{color:var(--lavender);margin-bottom:5px}
+.log-prompt b{color:var(--peach);font-weight:400}
+.log-art i{font-style:normal;color:var(--lavender);margin-right:10px}
+@media(max-width:680px) {
+  .log-art{font-size:.75rem;inset:45px 22px;gap:12px}
+  .log-art i{margin-right:5px}
+}
+@media(max-width:370px) {
+  .log-art{font-size:.75rem;inset:45px 15px}
+  .log-art span:not(.log-prompt){font-size:.75rem}
+}

@@ -1,0 +1,8 @@
+.cover-bytes{background:#2c262d}
+.bytes-art{position:absolute;inset:55px 25px;display:grid;place-items:center}
+.hex-cloud{font:1rem/1.9 var(--mono);letter-spacing:.18em;color:var(--peach);opacity:.18;transform:rotate(-8deg)}
+.hex-focus{position:absolute;font:3rem var(--mono);color:var(--peach);background:#2c262de6;border:1px solid #fab38730;border-radius:7px;padding:4px 22px;transform:rotate(6deg)}
+.hex-focus b{font-weight:400;color:var(--text)}
+@media(max-width:680px) {
+  .hex-cloud{font-size:.875rem;letter-spacing:.1em}
+}

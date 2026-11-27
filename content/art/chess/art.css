@@ -1,0 +1,22 @@
+.chess-art{background:#242333}
+.chess-composition{position:absolute;inset:45px 10px 40px;display:flex;align-items:center;justify-content:center;gap:25px}
+.chess-board{width:168px;height:168px;transform:rotate(-12deg);background:repeating-conic-gradient(#8585ad 0% 25%,#333148 0% 50%) 50% / 25% 25%;border:7px solid #2b293b;border-radius:4px;box-shadow:0 18px 35px rgba(0,0,0,.18);opacity:.65}
+.chess-text{display:flex;gap:10px;align-items:center}
+.knight{font:100px Georgia,serif;color:var(--lavender);text-shadow:0 10px 20px rgba(0,0,0,.25);margin-left:-70px;transform:rotate(-8deg)}
+.chess-text>span:last-child{font-size:1.8rem;line-height:1.1;letter-spacing:-.04em;color:var(--muted)}
+.chess-text em{font-style:normal;color:var(--lavender)}
+@media(max-width:850px){
+  .chess-composition{gap:18px}
+  .chess-board{width:145px;height:145px}
+  .chess-text>span:last-child{font-size:1.5rem}
+  .knight{font-size:80px}
+}
+@media(max-width:680px){
+  .chess-board{width:168px;height:168px}
+  .chess-text>span:last-child{font-size:1.8rem}
+  .knight{font-size:100px}
+}
+@media(max-width:370px){
+  .chess-board{width:145px;height:145px}
+  .chess-text>span:last-child{font-size:1.6rem}
+}
