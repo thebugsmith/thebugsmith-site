@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181825">
+  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="This packet got lost. Take a break with Cookie Cache, a tiny Snake game, or return to workspace.">
+  <title>404 - A little off-grid.</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/404.css">
+  <script src="/snake-core.js" defer></script>
+  <script src="/404.js" defer></script>
+</head>
+<body class="lost-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="lost-bar">
+    <a class="identity" href="/" aria-label="thebugsmith, home"><span class="logo">a<span>_</span></span><span>cookie<span class="muted">@arch</span></span></a>
+    <span class="lost-route mono"><span class="muted">~/</span> lost+found</span>
+    <a class="bar-home mono" href="/">Back to workspace</a>
+  </header>
+  <main id="main" class="lost-main">
+    <section class="lost-copy" aria-labelledby="lost-title">
+      <p class="eyebrow"><span class="prompt-symbol">❯</span> route: not found</p>
+      <div class="error-code" aria-hidden="true"><span>4</span><span class="zero">0<i></i></span><span>4</span></div>
+      <h1 id="lost-title">A little <span class="green">off-grid.</span></h1>
+      <p class="lost-description">This packet never reached its destination.<br> The page may have moved, or the URL took a wrong turn.</p>
+      <div class="lost-actions"><a class="button primary" href="/">Return home</a><a class="button secondary" href="/blog/">Read the blog</a></div>
+      <div class="detour-note"><span class="note-star" aria-hidden="true">✳</span><p>Or take the scenic route.<br><span class="muted">A few cookies might help.</span></p></div>
+      <p class="error-footer mono">ERR_PAGE_NOT_FOUND <span>/</span> curiosity still online</p>
+    </section>
+    <section class="game-shell" id="cookie-game" aria-labelledby="game-title" aria-describedby="game-help">
+      <div class="game-window mono"><span><span class="window-dot" aria-hidden="true"></span> ~/lost+found/cookie.run</span><span class="game-state" id="game-state">idle</span></div>
+      <div class="game-heading"><div><p class="game-kicker mono">A SMALL DETOUR</p><h2 id="game-title">Cookie Cache<span>.</span></h2></div><div class="game-scores mono"><div><span>cookies</span><strong id="score">00</strong></div><div><span>best</span><strong id="best">00</strong></div></div></div>
+      <div class="board-wrap">
+        <canvas id="snake-board" width="560" height="392" tabindex="0" role="img" aria-label="Cookie Cache game board. Use arrow keys or WASD to move." aria-describedby="game-help">A visual Snake game. Collect cookies, avoid the edges and your own trail.</canvas>
+        <div class="game-overlay" id="game-overlay"><div class="overlay-cookie" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="overlay-eyebrow mono" id="overlay-eyebrow">NO PAGE. NO PROBLEM.</p><h3 id="overlay-title">Follow the crumbs.</h3><p id="overlay-description">Collect cookies. Avoid the edges<br>and your own trail.</p><button type="button" class="button primary" id="start-game">Let’s play</button></div>
+      </div>
+      <div class="game-toolbar"><p class="mono" id="game-message" role="status" aria-live="polite">Ready when you are.</p><div><button type="button" class="game-control" id="pause-game" disabled>Pause</button><button type="button" class="game-control" id="restart-game" disabled>Restart</button></div></div>
+      <div class="game-bottom"><p id="game-help"><span class="mono">WASD / arrow keys</span> to steer. Swipe on touch.<br> <kbd>Space</kbd> pauses.</p></div>
+      <noscript><p class="no-script">JavaScript is needed for the game. The links back home and to the blog still work.</p></noscript>
+    </section>
+  </main>
+  <footer class="lost-footer mono"><span>thebugsmith <span class="muted">/ lost+found</span></span><span>404, but make it a side quest.</span></footer>
+</body>
+</html>
