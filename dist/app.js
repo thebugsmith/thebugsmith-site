@@ -31,6 +31,10 @@ async function copyText(text, message) {
 }
 $('#copy-email').addEventListener('click', () => copyText(profile.email, 'Email copied. Let’s make something good.'));
 
+// The address lives in the profile so the edge cannot rewrite it; the page only
+// carries a placeholder that this fills in.
+document.querySelectorAll('[data-email-label]').forEach(el => { el.textContent = profile.email; });
+
 function updateClock() {
   const now = new Date();
   const clock = $('#clock');
