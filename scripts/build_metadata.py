@@ -2,6 +2,7 @@
 """Generate crawler files and canonical URLs from the actual static pages."""
 from pathlib import Path
 from urllib.parse import urlsplit
+import hashlib
 import html
 import json
 import re
@@ -22,6 +23,29 @@ def page_date(text):
         return match.group(1)
     dates = re.findall(r'<time datetime="(\d{4}-\d{2}-\d{2})', text)
     return max(dates) if dates else None
+
+
+ASSET_REF = re.compile(
+    r'(?P<attr>\b(?:href|src))="(?P<path>(?!https?:|//|mailto:|#|data:)[^"]+\.(?:css|js|woff2))(?:\?v=[0-9a-f]{8})?"'
+)
+
+
+def versioned_assets(text, directory):
+    """Point local CSS, JS and font links at a content hash.
+
+    Cached copies outlive a deploy otherwise: the edge keeps serving the old
+    app.js for hours after the files change, so the page and its script drift.
+    """
+
+    def swap(match):
+        path = match['path']
+        target = DIST / path.lstrip('/') if path.startswith('/') else directory / path
+        if not target.is_file():
+            return match.group(0)
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()[:8]
+        return f'{match["attr"]}="{path}?v={digest}"'
+
+    return ASSET_REF.sub(swap, text)
 
 
 def build_metadata():
@@ -45,6 +69,11 @@ def build_metadata():
         text = re.sub(r'<meta\s+property="og:url"[^>]*>', f'<meta property="og:url" content="{html.escape(url, quote=True)}">', text)
         text = text.replace('</head>', f'  <link rel="canonical" href="{html.escape(url, quote=True)}">\n</head>', 1)
         page.write_text(text)
+    for page in DIST.rglob('*.html'):
+        text = page.read_text()
+        stamped = versioned_assets(text, page.parent)
+        if stamped != text:
+            page.write_text(stamped)
     ET.indent(root, space='  ')
     ET.ElementTree(root).write(DIST / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (DIST / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n')
