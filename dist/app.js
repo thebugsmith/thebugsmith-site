@@ -287,68 +287,74 @@ let animationPaused = motionReduced();
 let orbVisible = true;
 let animationFrame = 0;
 let lastFrame = 0;
-let spin = .4;
-let tilt = .7;
+let spin = -.55;
+let tilt = .12;
 let drag = null;
 let width = 0;
 let height = 0;
 const TAU = Math.PI*2;
-const U = 84;
-const V = 26;
-const mesh = [];
-for (let i=0;i<U;i++) {
-  const row=[];
-  const u=i/U*TAU;
-  for (let j=0;j<V;j++) {
-    const v=j/V*TAU;
-    const minor=.49;
-    const ring=1.1+minor*Math.cos(v);
-    row.push({x:ring*Math.cos(u),y:ring*Math.sin(u),z:minor*Math.sin(v)});
+// Blue point cloud of the bust (dist/orb-dots.js). Same perspective, the same
+// "stop drawing when offscreen / hidden / paused" rules, and a depth fade, but
+// points are bucketed by depth so a frame costs 8 fills instead of one per dot.
+const DOTS = (() => {
+  const data = window.ORB_DOTS, box = window.ORB_DOTS_BOX;
+  if (!data || !box) return null;
+  const raw = atob(data), count = raw.length/2;
+  const q = new Uint16Array(count);
+  for (let i=0;i<count;i++) q[i] = raw.charCodeAt(i*2) | (raw.charCodeAt(i*2+1)<<8);
+  const points = new Float32Array(count);
+  for (let i=0;i<count;i++) points[i] = box[i%3] + q[i]/65535*box[3+i%3];
+  return points;
+})();
+const BUCKETS = 8;
+const bucketX = Array.from({length:BUCKETS},()=>[]);
+const bucketY = Array.from({length:BUCKETS},()=>[]);
+let fitX = 0, fitY = 0, fitBase = 1;
+function computeOrbFit() {
+  if (!DOTS) return;
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  const cy0=Math.cos(tilt), sy0=Math.sin(tilt);
+  for (let a=0;a<TAU;a+=.16) {
+    const cy=Math.cos(a), sy=Math.sin(a);
+    for (let i=0;i<DOTS.length;i+=3) {
+      const x=DOTS[i]*cy+DOTS[i+2]*sy;
+      const z=-DOTS[i]*sy+DOTS[i+2]*cy;
+      const y=DOTS[i+1]*cy0-z*sy0;
+      const depth=DOTS[i+1]*sy0+z*cy0;
+      const persp=4.6/(4.6+depth);
+      const u=x*persp, v=y*persp;
+      if(u<minX)minX=u; if(u>maxX)maxX=u; if(v<minY)minY=v; if(v>maxY)maxY=v;
+    }
   }
-  mesh.push(row);
-}
-function projectPoint(point) {
-  const cy=Math.cos(spin), sy=Math.sin(spin), cx=Math.cos(tilt), sx=Math.sin(tilt);
-  const x=point.x*cy+point.z*sy;
-  const z=-point.x*sy+point.z*cy;
-  const y=point.y*cx-z*sx;
-  const depth=point.y*sx+z*cx;
-  const perspective=4.6/(4.6+depth);
-  const scale=Math.min(width,height)*.265;
-  const angle=-.28;
-  return {x:width/2+(x*Math.cos(angle)-y*Math.sin(angle))*scale*perspective,y:height/2+(x*Math.sin(angle)+y*Math.cos(angle))*scale*perspective,z:depth};
+  fitX=(minX+maxX)/2; fitY=(minY+maxY)/2;
+  fitBase=1/Math.max(maxX-minX,maxY-minY,1e-6);
 }
 function drawOrb() {
   if (!context || !width || !height) return;
   context.clearRect(0,0,width,height);
-  const points=mesh.map(row=>row.map(projectPoint));
-  const lines=[];
-  for(let i=0;i<U;i++) for(let j=0;j<V;j++) {
-    const p=points[i][j];
-    lines.push([p,points[(i+1)%U][j]]);
-    if(i%2===0) lines.push([p,points[i][(j+1)%V]]);
+  if (!DOTS) return;
+  const cy=Math.cos(spin), sy=Math.sin(spin), cx=Math.cos(tilt), sx=Math.sin(tilt);
+  const k=Math.min(width,height)*.72*fitBase;
+  for (let b=0;b<BUCKETS;b++) {bucketX[b].length=0;bucketY[b].length=0;}
+  for (let i=0;i<DOTS.length;i+=3) {
+    const x1=DOTS[i]*cy+DOTS[i+2]*sy;
+    const z1=-DOTS[i]*sy+DOTS[i+2]*cy;
+    const y2=DOTS[i+1]*cx-z1*sx;
+    const depth=DOTS[i+1]*sx+z1*cx;
+    const persp=4.6/(4.6+depth);
+    const b=Math.max(0,Math.min(BUCKETS-1,((depth+.5)*BUCKETS)|0));
+    bucketX[b].push(width/2+(x1*persp-fitX)*k);
+    bucketY[b].push(height/2+(y2*persp-fitY)*k);
   }
-  lines.sort((a,b)=>(b[0].z+b[1].z)-(a[0].z+a[1].z));
-  context.lineWidth=.65;
-  for(const [a,b] of lines) {
-    const depth=(a.z+b.z)/2;
-    const alpha=Math.max(.06,Math.min(.75,.35-depth*.21));
-    context.strokeStyle=`rgba(166,227,161,${alpha})`;
-    context.beginPath();context.moveTo(a.x,a.y);context.lineTo(b.x,b.y);context.stroke();
+  for (let b=BUCKETS-1;b>=0;b--) {            // farthest buckets first
+    const xs=bucketX[b], ys=bucketY[b];
+    if (!xs.length) continue;
+    const t=(b+.5)/BUCKETS;
+    context.fillStyle=`rgba(180,190,254,${(0.86-t*0.62).toFixed(3)})`;
+    context.beginPath();
+    for (let n=0;n<xs.length;n++) context.rect(xs[n],ys[n],1.35,1.35);
+    context.fill();
   }
-  context.save();
-  context.translate(width/2,height/2);
-  context.rotate(-.55);
-  context.strokeStyle='rgba(166,227,161,.14)';
-  context.lineWidth=.7;
-  context.setLineDash([2,7]);
-  const radius=Math.min(width,height)*.43;
-  context.beginPath();context.ellipse(0,0,radius,radius*.9,0,0,TAU);context.stroke();
-  context.setLineDash([]);
-  const a=spin*.7;
-  context.fillStyle='#a6e3a1';
-  context.beginPath();context.arc(Math.cos(a)*radius,Math.sin(a)*radius*.9,2.7,0,TAU);context.fill();
-  context.restore();
 }
 function scheduleAnimation() {
   if (animationFrame || animationPaused || !orbVisible || document.hidden || !context) return;
@@ -386,7 +392,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnim
 new ResizeObserver(resizeCanvas).observe(canvas);
 new IntersectionObserver(entries=>{orbVisible=entries[0].isIntersecting;if(orbVisible)scheduleAnimation();else{cancelAnimationFrame(animationFrame);animationFrame=0;}},{threshold:.05}).observe(canvas);
 canvas.addEventListener('pointerdown',event=>{if(event.pointerType==='touch')return;drag={x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);});
-canvas.addEventListener('pointermove',event=>{if(!drag)return;spin+=(event.clientX-drag.x)*.008;tilt+=(event.clientY-drag.y)*.006;drag={x:event.clientX,y:event.clientY};drawOrb();});
+canvas.addEventListener('pointermove',event=>{if(!drag)return;spin+=(event.clientX-drag.x)*.008;tilt=Math.max(-.3,Math.min(.7,tilt+(event.clientY-drag.y)*.005));drag={x:event.clientX,y:event.clientY};drawOrb();});
 canvas.addEventListener('pointerup',()=>{drag=null;});
 canvas.addEventListener('pointercancel',()=>{drag=null;});
+computeOrbFit();
 updateMotion();
