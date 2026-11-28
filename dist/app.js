@@ -391,9 +391,28 @@ reducedMotionQuery.addEventListener('change',()=>{animationPaused=motionReduced(
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(animationFrame);animationFrame=0;}else scheduleAnimation();});
 new ResizeObserver(resizeCanvas).observe(canvas);
 new IntersectionObserver(entries=>{orbVisible=entries[0].isIntersecting;if(orbVisible)scheduleAnimation();else{cancelAnimationFrame(animationFrame);animationFrame=0;}},{threshold:.05}).observe(canvas);
-canvas.addEventListener('pointerdown',event=>{if(event.pointerType==='touch')return;drag={x:event.clientX,y:event.clientY};canvas.setPointerCapture(event.pointerId);});
-canvas.addEventListener('pointermove',event=>{if(!drag)return;spin+=(event.clientX-drag.x)*.008;tilt=Math.max(-.3,Math.min(.7,tilt+(event.clientY-drag.y)*.005));drag={x:event.clientX,y:event.clientY};drawOrb();});
-canvas.addEventListener('pointerup',()=>{drag=null;});
+// Pointer drag turns the bust. Touch gestures are axis-locked on first movement:
+// horizontal turns the bust, vertical is left to the browser so the page still
+// scrolls under the finger.
+canvas.addEventListener('pointerdown',event=>{
+  drag={x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,axis:event.pointerType==='touch'?null:'both',id:event.pointerId};
+  if(event.pointerType!=='touch') {try {canvas.setPointerCapture(event.pointerId);} catch(e) {}}
+});
+canvas.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id) return;
+  if(drag.axis===null) {
+    const ax=Math.abs(event.clientX-drag.startX), ay=Math.abs(event.clientY-drag.startY);
+    if(ax<5&&ay<5) return;                 // still deciding: a tap, not a drag
+    if(ay>ax) {drag=null;return;}          // vertical: hand the gesture to the page
+    drag.axis='x';
+    try {canvas.setPointerCapture(event.pointerId);} catch(e) {}
+  }
+  spin+=(event.clientX-drag.x)*.008;
+  tilt=Math.max(-.3,Math.min(.7,tilt+(event.clientY-drag.y)*.005));
+  drag.x=event.clientX;drag.y=event.clientY;
+  drawOrb();
+});
+canvas.addEventListener('pointerup',event=>{if(drag&&event.pointerId===drag.id)drag=null;});
 canvas.addEventListener('pointercancel',()=>{drag=null;});
 computeOrbFit();
 updateMotion();
