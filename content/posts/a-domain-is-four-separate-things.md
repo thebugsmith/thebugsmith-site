@@ -60,7 +60,7 @@ What the zone needs to contain is small:
 
 Both start on a grey cloud, which is Cloudflare's way of saying "DNS only". The record is published, answers are signed later if you set that up, and no traffic goes through Cloudflare.
 
-Deleting the records Namecheap created is not strictly required for the site to work, since they stop being authoritative. It is still worth doing, because the next six months of confusion come from having two panels that look like they control the same name.
+Deleting the records Namecheap created is not strictly required for the site to work, since they stop being authoritative. but I removed them to avoid confusion.
 
 > [!NOTE] Grey cloud first, deliberately
 > With the proxy off, the name resolves directly to the instance. `dig` shows the address you expect, and Caddy can finish its first certificate without a second TLS layer in the path. If something is wrong at this point, there are two moving parts instead of four.
@@ -255,7 +255,7 @@ The rule to remember is that DNSSEC is a chain with two ends, and the registrar 
 
 ## What this costs, and what to watch
 
-The domain is the only recurring bill, roughly ten to fifteen dollars a year depending on the TLD. The instance, the certificate, the DNS and the proxy are all free tiers. For a portfolio that is a fair trade.
+I got this domain for even less then $2. The instance, the certificate, the DNS and the proxy are all free tiers. For a portfolio that is a fair trade.
 
 What it costs instead is attention in three places: the free instance's capacity when you want to rebuild it, port 80 staying reachable so Caddy can renew, and the DS record if the DNS provider ever changes.
 
