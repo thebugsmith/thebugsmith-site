@@ -315,6 +315,10 @@ const bucketY = Array.from({length:BUCKETS*CBANDS},()=>[]);
 const DOT_BLUE = [180,190,254], DOT_PINK = [245,194,231];
 let dotZMin = Infinity, dotZMax = -Infinity;
 let fitX = 0, fitY = 0, fitBase = 1;
+const OCC = 110;                 // depth-buffer cells across the canvas
+const OCC_EPS = 0.055;           // keep points this close to the nearest surface
+const occDepth = new Float32Array(OCC*OCC);
+let projected = null;
 function computeOrbFit() {
   if (!DOTS) return;
   for (let i=2;i<DOTS.length;i+=3) {
@@ -344,22 +348,47 @@ function drawOrb() {
   if (!DOTS) return;
   const cy=Math.cos(spin), sy=Math.sin(spin), cx=Math.cos(tilt), sx=Math.sin(tilt);
   const k=Math.min(width,height)*.72*fitBase;
-  for (let b=0;b<bucketX.length;b++) {bucketX[b].length=0;bucketY[b].length=0;}
-  for (let i=0;i<DOTS.length;i+=3) {
-    const x1=DOTS[i]*cy+DOTS[i+2]*sy;
-    const z1=-DOTS[i]*sy+DOTS[i+2]*cy;
-    const y2=DOTS[i+1]*cx-z1*sx;
-    const depth=DOTS[i+1]*sx+z1*cx;
+  const count=DOTS.length/3;
+  if (!projected) projected=new Float32Array(count*3);
+  // 1. project every point
+  for (let i=0;i<count;i++) {
+    const x=DOTS[i*3], y=DOTS[i*3+1], z=DOTS[i*3+2];
+    const x1=x*cy+z*sy;
+    const z1=-x*sy+z*cy;
+    const y2=y*cx-z1*sx;
+    const depth=y*sx+z1*cx;
     const persp=4.6/(4.6+depth);
+    projected[i*3]=width/2+(x1*persp-fitX)*k;
+    projected[i*3+1]=height/2+(y2*persp-fitY)*k;
+    projected[i*3+2]=depth;
+  }
+  // 2. coarse depth buffer: the nearest surface per screen cell. A closed bust
+  //    draws its own back through the face otherwise, which is what turned the
+  //    front view into mush.
+  occDepth.fill(Infinity);
+  for (let i=0;i<count;i++) {
+    const cell=Math.min(OCC-1,Math.max(0,(projected[i*3]/width*OCC)|0))
+             + OCC*Math.min(OCC-1,Math.max(0,(projected[i*3+1]/height*OCC)|0));
+    if (projected[i*3+2]<occDepth[cell]) occDepth[cell]=projected[i*3+2];
+  }
+  // 3. bucket only what is within one cell of the nearest surface
+  for (let b=0;b<bucketX.length;b++) {bucketX[b].length=0;bucketY[b].length=0;}
+  for (let i=0;i<count;i++) {
+    const u=projected[i*3], v=projected[i*3+1], depth=projected[i*3+2];
+    const cell=Math.min(OCC-1,Math.max(0,(u/width*OCC)|0))
+             + OCC*Math.min(OCC-1,Math.max(0,(v/height*OCC)|0));
+    if (depth>occDepth[cell]+OCC_EPS) continue;
     const b=Math.max(0,Math.min(BUCKETS-1,((depth+.5)*BUCKETS)|0));
-    const band=Math.max(0,Math.min(CBANDS-1,(((DOTS[i+2]-dotZMin)/Math.max(dotZMax-dotZMin,1e-6))*CBANDS)|0));
+    // nose is at +z in this cloud, so the blue end is (dotZMax - z)
+    const band=Math.max(0,Math.min(CBANDS-1,(((dotZMax-DOTS[i*3+2])/Math.max(dotZMax-dotZMin,1e-6))*CBANDS)|0));
     const slot=b*CBANDS+band;
-    bucketX[slot].push(width/2+(x1*persp-fitX)*k);
-    bucketY[slot].push(height/2+(y2*persp-fitY)*k);
+    bucketX[slot].push(u);
+    bucketY[slot].push(v);
   }
   for (let b=BUCKETS-1;b>=0;b--) {            // farthest depth bucket first
     const t=(b+.5)/BUCKETS;
-    const alpha=(0.86-t*0.62).toFixed(3);
+    const alpha=(0.95-t*0.91).toFixed(3);
+    const size=(1.95-t*1.15).toFixed(2);
     for (let band=0;band<CBANDS;band++) {
       const xs=bucketX[b*CBANDS+band], ys=bucketY[b*CBANDS+band];
       if (!xs.length) continue;
@@ -368,7 +397,7 @@ function drawOrb() {
         +`${Math.round(DOT_BLUE[1]+(DOT_PINK[1]-DOT_BLUE[1])*tc)},`
         +`${Math.round(DOT_BLUE[2]+(DOT_PINK[2]-DOT_BLUE[2])*tc)},${alpha})`;
       context.beginPath();
-      for (let n=0;n<xs.length;n++) context.rect(xs[n],ys[n],1.35,1.35);
+      for (let n2=0;n2<xs.length;n2++) context.rect(xs[n2]-size/2,ys[n2]-size/2,size,size);
       context.fill();
     }
   }
