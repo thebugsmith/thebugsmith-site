@@ -307,11 +307,20 @@ const DOTS = (() => {
   return points;
 })();
 const BUCKETS = 8;
-const bucketX = Array.from({length:BUCKETS},()=>[]);
-const bucketY = Array.from({length:BUCKETS},()=>[]);
+const CBANDS = 6;               // colour bands along the front-to-back axis
+const bucketX = Array.from({length:BUCKETS*CBANDS},()=>[]);
+const bucketY = Array.from({length:BUCKETS*CBANDS},()=>[]);
+// Blue at the nose, pink at the back of the head. The parameter comes from the
+// model's own z, so the colour turns with the bust instead of sitting on screen.
+const DOT_BLUE = [180,190,254], DOT_PINK = [245,194,231];
+let dotZMin = Infinity, dotZMax = -Infinity;
 let fitX = 0, fitY = 0, fitBase = 1;
 function computeOrbFit() {
   if (!DOTS) return;
+  for (let i=2;i<DOTS.length;i+=3) {
+    if (DOTS[i]<dotZMin) dotZMin=DOTS[i];
+    if (DOTS[i]>dotZMax) dotZMax=DOTS[i];
+  }
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   const cy0=Math.cos(tilt), sy0=Math.sin(tilt);
   for (let a=0;a<TAU;a+=.16) {
@@ -335,7 +344,7 @@ function drawOrb() {
   if (!DOTS) return;
   const cy=Math.cos(spin), sy=Math.sin(spin), cx=Math.cos(tilt), sx=Math.sin(tilt);
   const k=Math.min(width,height)*.72*fitBase;
-  for (let b=0;b<BUCKETS;b++) {bucketX[b].length=0;bucketY[b].length=0;}
+  for (let b=0;b<bucketX.length;b++) {bucketX[b].length=0;bucketY[b].length=0;}
   for (let i=0;i<DOTS.length;i+=3) {
     const x1=DOTS[i]*cy+DOTS[i+2]*sy;
     const z1=-DOTS[i]*sy+DOTS[i+2]*cy;
@@ -343,17 +352,25 @@ function drawOrb() {
     const depth=DOTS[i+1]*sx+z1*cx;
     const persp=4.6/(4.6+depth);
     const b=Math.max(0,Math.min(BUCKETS-1,((depth+.5)*BUCKETS)|0));
-    bucketX[b].push(width/2+(x1*persp-fitX)*k);
-    bucketY[b].push(height/2+(y2*persp-fitY)*k);
+    const band=Math.max(0,Math.min(CBANDS-1,(((DOTS[i+2]-dotZMin)/Math.max(dotZMax-dotZMin,1e-6))*CBANDS)|0));
+    const slot=b*CBANDS+band;
+    bucketX[slot].push(width/2+(x1*persp-fitX)*k);
+    bucketY[slot].push(height/2+(y2*persp-fitY)*k);
   }
-  for (let b=BUCKETS-1;b>=0;b--) {            // farthest buckets first
-    const xs=bucketX[b], ys=bucketY[b];
-    if (!xs.length) continue;
+  for (let b=BUCKETS-1;b>=0;b--) {            // farthest depth bucket first
     const t=(b+.5)/BUCKETS;
-    context.fillStyle=`rgba(180,190,254,${(0.86-t*0.62).toFixed(3)})`;
-    context.beginPath();
-    for (let n=0;n<xs.length;n++) context.rect(xs[n],ys[n],1.35,1.35);
-    context.fill();
+    const alpha=(0.86-t*0.62).toFixed(3);
+    for (let band=0;band<CBANDS;band++) {
+      const xs=bucketX[b*CBANDS+band], ys=bucketY[b*CBANDS+band];
+      if (!xs.length) continue;
+      const tc=(band+.5)/CBANDS;
+      context.fillStyle=`rgba(${Math.round(DOT_BLUE[0]+(DOT_PINK[0]-DOT_BLUE[0])*tc)},`
+        +`${Math.round(DOT_BLUE[1]+(DOT_PINK[1]-DOT_BLUE[1])*tc)},`
+        +`${Math.round(DOT_BLUE[2]+(DOT_PINK[2]-DOT_BLUE[2])*tc)},${alpha})`;
+      context.beginPath();
+      for (let n=0;n<xs.length;n++) context.rect(xs[n],ys[n],1.35,1.35);
+      context.fill();
+    }
   }
 }
 function scheduleAnimation() {
